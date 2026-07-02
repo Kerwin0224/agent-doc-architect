@@ -11,24 +11,39 @@ description: >
   adapter — mention "GitBook 文档" or "gitbook-compat" only when that target is wanted.
 ---
 
-Design every document as a **runbook** — a self-contained decision→execute→
-verify→recover loop that a **cold-start** reader (human or agent, arriving with
-zero product knowledge, only a CLI/API in hand, no console, no product context)
-can follow from first line to completed task without external lookups.
+Design every document as a **runbook** — a self-contained trigger→decide→
+execute→verify→recover→confirm loop that a **cold-start** reader (human or
+agent, arriving with zero product knowledge, only a CLI/API in hand, no console,
+no product context) can follow from first line to completed task without
+external lookups.
 
-A reader opening the doc must complete four actions:
+A runbook is also a **cookbook**: it is built from **recipes** — reusable,
+composable step units. Each minimal command block, each verification pattern,
+each failure-recovery row is a recipe another document can lift and recompose
+rather than reinvent. `runbook` anchors the closed executable loop; `recipe`
+anchors that the steps inside it are reusable and composable. The two lead
+orthogonal axes — a doc is agent-friendly when it is both a runbook an agent can
+drive end-to-end _and_ a cookbook composed of recipes another task can reuse.
 
-1. **Decide** — what to choose (option trade-offs, parameter rationale)
-2. **Execute** — the command (minimal runnable → enhanced config, layered)
-3. **Verify** — success (multi-dimension, not just "Running")
-4. **Recover** — from failure (a diagnostic path, not an error-code table)
+A reader opening the doc moves through six actions:
 
-Every paragraph asks: _can the reader decide from this? run the command? find
-the root cause when it breaks?_ A doc that closes this loop is **runbook-shaped**;
-`runbook` is the leading word for the whole skill — when you see it, reach for
-the same closed-loop behaviour every time.
+1. **Trigger** — whether to start this runbook at all (a judgeable condition,
+   not a marketing "applicable scene")
+2. **Decide** — what to choose (option trade-offs, parameter rationale)
+3. **Execute** — the command (minimal runnable → enhanced config, layered)
+4. **Verify** — success (multi-dimension, not just "Running")
+5. **Recover** — from failure (a diagnostic path, not an error-code table)
+6. **Confirm** — the whole task is done (a closing check, not just per-step
+   verify)
 
-Every design decision traces to one of eight **first principles**, each grounded
+Every paragraph asks: _can the reader tell whether to start? decide from this?
+run the command? find the root cause when it breaks? confirm the task is
+complete?_ A doc that closes this loop is **runbook-shaped**; `runbook` is the
+leading word for the whole skill — when you see it, reach for the same
+closed-loop behaviour every time. When a step can be factored as a reusable
+unit, reach for `recipe`.
+
+Every design decision traces to one of nine **first principles**, each grounded
 in a user-observable behavior and each serving a runbook action. The work is
 **evidence-driven** (P7) and every document achieves **task-closure** (P4) —
 both defined as principles below, not restated here.
@@ -45,7 +60,7 @@ when the pointer fires.
 
 ## First Principles
 
-These eight principles are the root of every design decision. Each serves a
+These nine principles are the root of every design decision. Each serves a
 runbook action — when in doubt about a structure choice, trace it back to the
 principle and the action it serves.
 
@@ -54,15 +69,16 @@ principle and the action it serves.
 | P1 | **Zero-Context** | All (enabler) | Can a reader with zero product knowledge understand every term without leaving the page? |
 | P2 | **Executable Truth** | Execute + Verify | Has every command/code example been executed against the target system? Are outputs verified, not fabricated? |
 | P3 | **Decision-Before-Action** | Decide | Before any operation, does the document explain _why_ this choice over alternatives? Can the reader decide without guessing? |
-| P4 | **Task-Closure** | Loop closure | Does every create/update document form a closed loop: prerequisites → execution → verification → undo? No dead ends. |
+| P4 | **Task-Closure** | Confirm + Loop closure | Does every create/update document form a closed loop: trigger → prerequisites → execution → verification → undo → closing confirm? No dead ends. |
 | P5 | **Failure-Path** | Recover | Does every operation document what failure looks like AND how to recover? Is recovery inline — scroll down, not to another page? |
 | P6 | **Progressive Capability** | Execute | Are documents ordered simplest→most complex? Can the reader stop at any level and have accomplished something useful? |
 | P7 | **Spec-as-Source** | All (enabler) | Do parameter names, enum values, and data shapes come from the API spec/CLI skeleton? Never from prose or memory? |
 | P8 | **Contract-Transparency** | Decide + Recover | Does every operation disclose: cost, side effects, irreversibility, and required permissions? Is the document the contract? |
+| P9 | **Composability** | Execute (cookbook) | Is each step a reusable recipe — a minimal command/verify/recover block another document could lift and recompose? Are shared steps factored out, not copy-pasted? |
 
-A document that satisfies all eight is **agent-friendly**: an agent with only
+A document that satisfies all nine is **agent-friendly**: an agent with only
 Fetch→Execute capabilities can complete the task without human intervention — a
-runbook an agent can drive end-to-end.
+runbook an agent can drive end-to-end, composed of recipes another task can reuse.
 
 ## Output Language
 
@@ -74,8 +90,7 @@ codes, JSON keys, file paths) stay in their original language. The templates in
 The full, authoritative language rule — what is Chinese, what stays original,
 the judgement law, the boundary table, and the one-veto failure signal — lives
 in [Output Conventions → Language Rule](#language-rule-p1-p7) below. This
-section is the policy; that Convention is the single source of truth and is
-not redefined here.
+section is the policy; that Convention is not redefined here.
 
 ## Pass 1 — Directory Architecture
 
@@ -142,9 +157,16 @@ For CLI/API tools with rich per-operation documentation, consider the
 troubleshooting into a single document per operation, rather than splitting
 across three type-specific pages.
 
+As the map takes shape, mark **shared recipes** — minimal command blocks,
+verification patterns, prerequisite checks, failure-recovery rows that recur
+across documents (P9). A recipe that appears in two places is factored once and
+referenced, not copy-pasted. Record the reuse link in the content map so Pass 2
+writes it once and points to it, rather than reinventing it per document.
+
 **Completion criterion**: A written content map: section → document list → type
 assignment. Every operation from Step 1 traces to at least one document. Fused
-vs. split decision explicitly recorded with rationale.
+vs. split decision explicitly recorded with rationale. Shared recipes across
+documents identified, each with a single home and reuse links.
 
 ### Step 5: Output target selection
 
@@ -177,16 +199,16 @@ For each document in the content map, in priority order: quickstart first, then
 core operations, then reference, then cross-cutting.
 
 Every document produced in this pass MUST satisfy the [Output Conventions](#output-conventions)
-below — the operationalization of the eight First Principles at the
-sentence-and-code-block level. They are the **single source of truth** for how
+below — the operationalization of the nine First Principles at the
+sentence-and-code-block level. They govern how
 placeholders, expected outputs, code blocks, and language look; templates
 reference them here and never redefine them.
 
 ### Output Conventions
 
-These conventions are how P1–P8 manifest in the actual text of a document — how
-the runbook's execute/verify/recover actions hold up at copy-paste time. A
-document can satisfy the eight First Principles in spirit yet still fail an
+These conventions are how P1–P9 manifest in the actual text of a document — how
+the runbook's trigger/execute/verify/recover/confirm actions hold up at copy-paste time. A
+document can satisfy the nine First Principles in spirit yet still fail an
 agent at execution time if these micro-norms are violated — an agent copies a
 command, the placeholder syntax breaks the shell, and the task stalls. Treat
 each as a hard constraint, not a recommendation. Templates and the gate point
@@ -210,9 +232,9 @@ Rationale:
   unambiguous.
 - **Shell-safe** — no ambiguity with shell metacharacters, unlike `{}` or `[]`.
 
-This section is the **single source of truth** for placeholder style. The
-cold-start audit checks against it; templates point here; do not redefine the
-convention elsewhere.
+The
+cold-start audit checks against this convention; templates point here; do not redefine it
+elsewhere.
 
 **Two layers, do not confuse them.** A template file carries two kinds of
 markup that look similar but live at different layers:
@@ -393,10 +415,8 @@ The document is NOT done at Step 7 until each box is checked:
 
 The six Output Conventions (placeholder style, executable output block,
 code-block hygiene, fictional-ID, forbidden content, language rule) are NOT
-re-checked here — they are the **single source of truth** in [Output
-Conventions](#output-conventions) above and tested once, by section, at the
-[Step 10 gate](#step-10-verification-gate). Re-enumerating them here would
-duplicate that SSOT; this step owns only evidence sourcing and gap handling.
+re-checked here — they are tested once, by section, at the
+[Step 10 gate](#step-10-verification-gate). This step owns only evidence sourcing and gap handling.
 
 ### Step 8: Task-closure check
 
@@ -405,11 +425,14 @@ its loop. For each document:
 
 | If the document... | Check |
 |---|---|
+| Is an operations or how-to page | Does it open with a judgeable **trigger condition** — when to start this runbook — not a marketing "applicable scene"? (Trigger) |
 | Creates or modifies resources | Does it explain cleanup or rollback? Are side effects disclosed (P8)? |
 | Queries or reads | Does it state explicitly that the operation is read-only? |
 | Explains a concept | Does it end with a concrete next action, not a summary paragraph? |
 | Contains commands | Does every command have an expected output block? Is the output verified (P2)? |
 | Has destructive operations | Are cascading side effects warned about BEFORE the command? |
+| Repeats a step found in another document | Is the shared step factored as a recipe and referenced, not copy-pasted? (P9) |
+| Any type | Does it end with a **closing confirm** — one line + one command proving the whole task done — before "Next Steps"? (Confirm) |
 | Any type | Does it link to the _next_ logical document in the learning path? |
 
 Then run these Markdown-level cross-reference checks (output-target-agnostic;
@@ -463,7 +486,7 @@ pass Step 9's flag list yet still fail a section the flags didn't enumerate.
 The gate operationalizes the Output Conventions and Patterns above: each
 check cites the principle it enforces and the SKILL.md section that defines the
 rule. Nothing in the gate redefines a convention — it only tests against the
-single source of truth already in this file.
+conventions already in this file.
 
 **Completion criterion**: Every gate check is ✅. Any ❌ sends the document
 back to the Pass 2 step that owns the failing section (Step 7 population, Step 8
@@ -484,6 +507,28 @@ full When/What/Structure/Trade-off for each lives there. Quick index:
 - **Two-Group Failure Recovery** — split failures by exit ≠ 0 vs exit = 0 + wrong state. (Origin: P5.)
 
 The gate and templates reference these by name; do not redefine them elsewhere.
+
+### Recipe index (P9)
+
+Beyond the five Patterns, these are the cross-document **recipes** — reusable
+step units to lift and recompose, not reinvent. When a new document needs one,
+point to its home rather than copy it:
+
+- **Minimal create command** — the required-fields-only block in each how-to;
+  the skeleton any "create X" recipe inherits. Reuse by linking, swapping only
+  the placeholders marked as the recipe's boundary.
+- **Multi-dimension verification table** — the ≥4-dimension verify block; the
+  same shape serves every async operation, only the dimension rows change.
+- **Two-group failure-recovery table** — the exit≠0 / exit=0 split; the
+  highest-reuse recipe, lifted into any operation's recovery section.
+- **Prerequisite check recipe** — the env-check + resource-check pair with
+  executable `# expected:` per item; reused across every operations page.
+- **Closing-confirm block** — one line + one command proving the whole task
+  done; the runbook's tail recipe, reused across how-to and quickstart.
+
+A recipe that appears in two documents is factored once: write it in its home
+document, reference it elsewhere. The content map (Step 4) records each shared
+recipe's home and reuse links.
 
 ## Failure Modes
 

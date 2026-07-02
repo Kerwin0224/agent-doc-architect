@@ -48,6 +48,15 @@
 
 {一句话确认已删除的内容。}
 
+## 收尾确认
+
+```bash
+{一条确认无残留资源的命令——通常是带 filter 的 Describe 返回空}
+# expected: {TotalCount: 0 或 ResourceNotFound——证明 runbook 闭环无残留}
+```
+
+{一句话：快速入门 runbook 闭环——从零跑通、验证成功、清理干净。}
+
 ## 下一步
 
 - [{下一篇文档}](link) — {为什么接下来读这篇}
