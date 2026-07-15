@@ -5,14 +5,15 @@
 > Principle）和 Trade-off，让它成为可推理的选项而非教条。当某个应力点出现时加载本
 > 文件，否则无需读。
 
-模板里灌 evidence 时，若以下应力点出现，套用对应模式。骨架（六动作）与 Output
+模板里灌 evidence 时，若以下应力点出现，套用对应模式。骨架（七动作）与 Output
 Conventions 不变——模式只是在特定接缝处让 runbook 不散架的补强。
 
-> 这五个 Pattern 本身就是**可复用配方**(recipe)：Fused Runbook / Decision-Before-
+> 这五个 Pattern 是**操作级配方**(recipe)——recipe 的定义见 SKILL.md 顶部（可被另一
+> 文档整段借用的最小自包含步骤单元），本文件不重述。Fused Runbook / Decision-Before-
 > Action / Minimal-Then-Enhanced / Multi-Dimension Verification / Two-Group
-> Failure Recovery 可在任何同类操作文档套用。写新文档时先查本文件是否已有可套的
-> 配方，复用而非重造（P9 Composability）。每个 Pattern 的 `**What**` 段标注其作为
-> 配方的复用边界。
+> Failure Recovery 可在任何同类操作文档套用。写新文档时先查 SKILL.md Recipe index
+> 与本文件是否已有可套的配方，复用而非重造（P9 Composability）。每个 Pattern 的
+> `**What**` 段标注其作为配方的复用边界。
 
 ## 融合手册（Fused Runbook）
 
@@ -20,8 +21,9 @@ Conventions 不变——模式只是在特定接缝处让 runbook 不散架的�
 指南、参考、故障排查拆成三页会散开读者在一次会话里需要的信息。
 
 **What**: 把 how-to + reference + troubleshooting 合并到每操作一页。文档成为自包含的
-**runbook**：决策 → 执行 → 验证 → 故障恢复，全部内联。**作为配方**：任何"每操作一页"
-的 CLI/API 工具都可套这个骨架，把六动作灌进去即得一篇 fused runbook（P9）。
+**runbook**：触发 → 准备 → 执行（含决策）→ 验证 → 故障恢复 → 回滚 → 收尾确认，全部
+内联。**作为配方**：任何"每操作一页"的 CLI/API 工具都可套这个骨架，把七动作灌进去
+即得一篇 fused runbook（P9）。
 
 **Structure**:
 ```
@@ -37,10 +39,12 @@ Conventions 不变——模式只是在特定接缝处让 runbook 不散架的�
    ### 最小化 — 最简可用命令（仅必填字段）
    ### 增强 — 可选字段，每用例一个变体
 ## 验证 — 多维度，不只是"状态=运行中"
-## 清理 — 副作用警告 → 预检 → 删除 → 验证已删
+## 清理 — **D67 分叉**：有独立 delete 文档 → 指针（链+Delete+验证已删，禁副作用清单）；
+   无 → 副作用警告 → 预检 → 删除 → 验证已删。与 Confirm 终态正交
 ## 故障恢复 — 两组：
    ### 命令返回错误（exit ≠ 0）
    ### 命令成功但状态不对（exit = 0，意外结果）
+## 收尾确认 — 资源应保留且任务闭环（≠ 清理）
 ## 下一步 — 任务导向链接，不是站点地图
 ## 控制台替代方案 — 一条链接（若控制台等效操作存在）
 ```

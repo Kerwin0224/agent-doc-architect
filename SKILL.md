@@ -11,37 +11,54 @@ description: >
   adapter — mention "GitBook 文档" or "gitbook-compat" only when that target is wanted.
 ---
 
-Design every document as a **runbook** — a self-contained trigger→decide→
-execute→verify→recover→confirm loop that a **cold-start** reader (human or
-agent, arriving with zero product knowledge, only a CLI/API in hand, no console,
-no product context) can follow from first line to completed task without
-external lookups.
+Design every document as a **runbook** — a self-contained
+trigger→prepare→execute→verify→recover→rollback→confirm loop that a
+**cold-start** reader (human or agent, arriving with zero product knowledge,
+only a CLI/API in hand, no console, no product context) can follow from first
+line to completed task without external lookups.
 
 A runbook is also a **cookbook**: it is built from **recipes** — reusable,
-composable step units. Each minimal command block, each verification pattern,
-each failure-recovery row is a recipe another document can lift and recompose
-rather than reinvent. `runbook` anchors the closed executable loop; `recipe`
-anchors that the steps inside it are reusable and composable. The two lead
-orthogonal axes — a doc is agent-friendly when it is both a runbook an agent can
-drive end-to-end _and_ a cookbook composed of recipes another task can reuse.
+composable step units a reader can lift and recompose rather than reinvent. A
+**recipe** is the smallest self-contained step unit another document could
+borrow whole: a minimal command block, a verification table, a failure-recovery
+row, a prerequisite check, a closing-confirm block. Each recipe carries its
+own适用边界 — the placeholders another task must swap to reuse it — so a
+reader encountering a familiar stress point can 照方抓药 (reach for the recipe
+by scenario) instead of rewriting. `runbook` anchors the closed executable
+loop; `recipe` anchors that the steps inside it are reusable and composable.
+The two lead orthogonal axes — a doc is agent-friendly when it is both a
+runbook an agent can drive end-to-end _and_ a cookbook composed of recipes
+another task can reuse.
 
-A reader opening the doc moves through six actions:
+A reader opening the doc moves through seven actions, each mapping to one
+template section header (动作 = 段头, one-to-one, no phantom actions):
 
-1. **Trigger** — whether to start this runbook at all (a judgeable condition,
-   not a marketing "applicable scene")
-2. **Decide** — what to choose (option trade-offs, parameter rationale)
-3. **Execute** — the command (minimal runnable → enhanced config, layered)
-4. **Verify** — success (multi-dimension, not just "Running")
-5. **Recover** — from failure (a diagnostic path, not an error-code table)
-6. **Confirm** — the whole task is done (a closing check, not just per-step
-   verify)
+1. **Trigger** — 触发条件：whether to start this runbook at all (a judgeable
+   condition, not a marketing "applicable scene")
+2. **Prepare** — 准备工作：readiness checks (permissions, env, quota,
+   dependencies), each an executable verification command, not a trust statement
+3. **Execute** — 操作步骤：the command (minimal runnable → enhanced config,
+   layered); _Decide_ — 决策依据 — is the sub-action run before each write
+   command inside this section (why this value over alternatives, per P3)
+4. **Verify** — 验证：success (multi-dimension, not just "Running")
+5. **Recover** — 故障恢复：from failure (a diagnostic path, not an error-code
+   table)
+6. **Rollback** — 清理/回滚：return to a clean pre-task state. **Fork by whether
+   an independent delete doc exists** (project rule D67): if yes, use the
+   **pointer recipe** only (link to delete doc + one `Delete*` + verify-gone) —
+   **do not** restate the side-effect inventory (CBS/EIP/CLB…) in the create
+   doc's cleanup section; P8 lives in the delete doc. If no independent delete
+   doc, use side-effect warning → pre-check → delete → verify-deleted. Cleanup
+   and Confirm are **orthogonal end-states** (gone vs kept-and-done).
+7. **Confirm** — 收尾确认：the whole task is done (a closing check, not just
+   per-step verify; must not be a subset of Verify)
 
-Every paragraph asks: _can the reader tell whether to start? decide from this?
-run the command? find the root cause when it breaks? confirm the task is
-complete?_ A doc that closes this loop is **runbook-shaped**; `runbook` is the
-leading word for the whole skill — when you see it, reach for the same
-closed-loop behaviour every time. When a step can be factored as a reusable
-unit, reach for `recipe`.
+Every paragraph asks: _can the reader tell whether to start? whether ready to
+execute? run the command? verify success? recover when it breaks? roll back to
+clean state? confirm the task complete?_ A doc that closes this loop is
+**runbook-shaped**; `runbook` is the leading word for the whole skill — when
+you see it, reach for the same closed-loop behaviour every time. When a step
+can be factored as a reusable unit, reach for `recipe`.
 
 Every design decision traces to one of nine **first principles**, each grounded
 in a user-observable behavior and each serving a runbook action. The work is
@@ -68,13 +85,13 @@ principle and the action it serves.
 |:--:|-----------|----------------|------|
 | P1 | **Zero-Context** | All (enabler) | Can a reader with zero product knowledge understand every term without leaving the page? |
 | P2 | **Executable Truth** | Execute + Verify | Has every command/code example been executed against the target system? Are outputs verified, not fabricated? |
-| P3 | **Decision-Before-Action** | Decide | Before any operation, does the document explain _why_ this choice over alternatives? Can the reader decide without guessing? |
-| P4 | **Task-Closure** | Confirm + Loop closure | Does every create/update document form a closed loop: trigger → prerequisites → execution → verification → undo → closing confirm? No dead ends. |
+| P3 | **Decision-Before-Action** | Execute (Decide sub-action) | Before any write command, does the document explain _why_ this choice over alternatives? Can the reader decide without guessing? |
+| P4 | **Task-Closure** | Rollback + Confirm + Loop closure | Does every create/update document form a closed loop: trigger → prepare → execute → verify → recover → rollback → confirm? No dead ends. |
 | P5 | **Failure-Path** | Recover | Does every operation document what failure looks like AND how to recover? Is recovery inline — scroll down, not to another page? |
 | P6 | **Progressive Capability** | Execute | Are documents ordered simplest→most complex? Can the reader stop at any level and have accomplished something useful? |
 | P7 | **Spec-as-Source** | All (enabler) | Do parameter names, enum values, and data shapes come from the API spec/CLI skeleton? Never from prose or memory? |
-| P8 | **Contract-Transparency** | Decide + Recover | Does every operation disclose: cost, side effects, irreversibility, and required permissions? Is the document the contract? |
-| P9 | **Composability** | Execute (cookbook) | Is each step a reusable recipe — a minimal command/verify/recover block another document could lift and recompose? Are shared steps factored out, not copy-pasted? |
+| P8 | **Contract-Transparency** | Execute (Decide) + Recover + Rollback | Does every operation disclose: cost, side effects, irreversibility, and required permissions? Is the document the contract? |
+| P9 | **Composability** | Execute (cookbook) | Is each step a reusable recipe (as defined above) another document could lift and recompose? Are shared steps factored out, not copy-pasted? |
 
 A document that satisfies all nine is **agent-friendly**: an agent with only
 Fetch→Execute capabilities can complete the task without human intervention — a
@@ -426,7 +443,8 @@ its loop. For each document:
 | If the document... | Check |
 |---|---|
 | Is an operations or how-to page | Does it open with a judgeable **trigger condition** — when to start this runbook — not a marketing "applicable scene"? (Trigger) |
-| Creates or modifies resources | Does it explain cleanup or rollback? Are side effects disclosed (P8)? |
+| Has commands or touches resources | Does the **准备** section give executable readiness checks (permissions, env, quota, dependencies), each a command + `# expected:`, not trust statements? (Prepare) |
+| Creates or modifies resources | Does the **清理/回滚** section follow the **D67 fork**? With an independent delete doc: pointer recipe only (link + Delete + verify-gone), **no** side-effect inventory restated. Without: side-effect warning (named resources) → pre-check → delete → verify-deleted. End-state must be orthogonal to Confirm (gone vs kept). (Rollback) |
 | Queries or reads | Does it state explicitly that the operation is read-only? |
 | Explains a concept | Does it end with a concrete next action, not a summary paragraph? |
 | Contains commands | Does every command have an expected output block? Is the output verified (P2)? |
@@ -510,13 +528,16 @@ The gate and templates reference these by name; do not redefine them elsewhere.
 
 ### Recipe index (P9)
 
-Beyond the five Patterns, these are the cross-document **recipes** — reusable
-step units to lift and recompose, not reinvent. When a new document needs one,
-point to its home rather than copy it:
+The five Patterns above are operation-level recipes (each a labeled
+composable shape for a specific stress point). Beyond them, these are the
+cross-document **recipes** — the definition of _recipe_ lives at the top of
+this file (a smallest self-contained step unit another document could borrow
+whole); this section is its index. When a new document needs one, point to its
+home rather than copy it:
 
 - **Minimal create command** — the required-fields-only block in each how-to;
-  the skeleton any "create X" recipe inherits. Reuse by linking, swapping only
-  the placeholders marked as the recipe's boundary.
+  the skeleton any "create X" recipe inherits. Boundary: swap the placeholders
+  marked as the recipe's适用边界.
 - **Multi-dimension verification table** — the ≥4-dimension verify block; the
   same shape serves every async operation, only the dimension rows change.
 - **Two-group failure-recovery table** — the exit≠0 / exit=0 split; the
@@ -537,14 +558,16 @@ which runbook action broke.
 
 | Broken action | Symptom | Likely cause | Fix |
 |---------------|---------|--------------|-----|
-| **Decide** | Reader asks "which parameter should I use?" | Missing decision-before-action (P3) | Add decision rationale before the command |
-| **Decide** | Reader deletes production data by accident | Missing contract-transparency (P8) | Add side-effect warning before destructive commands |
+| **Trigger** | Reader unsure whether to start this runbook | Marketing "applicable scene" not a judgeable condition | Replace with a boolean-triggerable condition (P1, P3) |
+| **Prepare** | Reader runs command, fails on missing prereq | 准备工作 is a trust statement, not an executable check | Replace each prereq with a command + `# expected:` (P1, P2) |
+| **Execute (Decide)** | Reader asks "which parameter should I use?" | Missing decision-before-action (P3) | Add decision rationale before the write command |
+| **Execute (Decide)** | Reader deletes production data by accident | Missing contract-transparency (P8) | Add side-effect warning before destructive commands |
 | **Execute** | Reader copies command, it fails on placeholder syntax | Placeholder style drift | See [Output Conventions](#output-conventions) — uniform `<UPPER_SNAKE_CASE>` placeholders, no `[]{}` in code blocks |
 | **Execute** | Parameter name in doc doesn't match API | Spec-as-source violation (P7) | Regenerate from API skeleton, never from memory |
 | **Verify** | Reader's resource shows "Running" but is misconfigured | Single-dimension verification | Add multi-dimension verification table (≥4 dimensions) |
 | **Recover** | Reader's command fails, they open a support ticket | Missing failure-path (P5) | Add inline diagnose→fix for that error |
-| **Loop closure** | Reader creates resource, can't clean it up | Missing task-closure (P4) | Add cleanup with side-effect warnings |
-| **Loop closure** | Document ends, reader doesn't know what's next | Missing task-closure (P4) | Add task-oriented "Next Steps" links |
+| **Rollback** | Reader creates resource, can't clean it up; **or** create cleanup restates the delete doc's side-effect table after saying "see delete.md" | Missing cleanup, **or** contradictory rules (thin pointer + mandatory side-effect list) | Apply D67 fork: independent delete doc → pointer recipe only; else full side-effect → delete → verify-gone. Never both "don't copy delete.md" and a full CVM/CBS/EIP inventory in create cleanup (P4, P8) |
+| **Confirm** | Document ends, reader doesn't know if task is done; **or** Confirm looks like cleanup | Missing closing confirm; **or** Confirm confused with Rollback | Confirm = resource **kept** and task closed (≥1 dimension beyond Verify). Cleanup = resource **gone**. Never merge the two (P4) |
 | **All (enabler)** | Document references a concept never defined | Zero-context violation (P1) | Define or link the concept at first use |
 | **All (enabler)** | Agent can't discover the docs | Missing machine-readable index | Add `agent-index.json` or `llms.txt` |
 

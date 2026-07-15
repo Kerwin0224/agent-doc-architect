@@ -1,6 +1,9 @@
 # 快速入门模板
 
 从零到首次成功的最短路径。读者的目标是"让它跑起来，证明它成功了，清理干净。"
+快速入门是七动作 runbook 的最短组合：Prepare（准备）→ Execute（步骤）→ Verify（验证）
+→ Rollback（清理）→ Confirm（收尾），Trigger 隐含为"首次上手"。各步骤是 SKILL.md
+Recipe index 中 **minimal create recipe** 的最短组合——recipe 定义见 SKILL.md 顶部。
 
 ```markdown
 # {操作 + 对象}
