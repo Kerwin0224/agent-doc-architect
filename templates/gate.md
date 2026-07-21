@@ -9,24 +9,42 @@ Step 9 标记**违规类型**，门禁按**文档章节**逐条收口，确保�
 Output Conventions 与 Patterns。两处都引用的规则（占位符、输出块、禁止字符、
 虚构 ID）单一真源在 SKILL.md，本文件不重述定义，只列检查项。
 
-门禁章节与 SKILL.md 七动作一一对应：触发条件=Trigger / 准备工作=Prepare /
-操作步骤=Execute（含 ### 决策依据 = Decide 子动作）/ 验证=Verify /
-故障恢复=Recover / 清理=Rollback / 收尾确认=Confirm。逐节勾选即逐动作收口。
+## 适用范围（先读再勾）
+
+| 文档类型 | 跑哪些节 |
+|----------|----------|
+| **how-to / fused-runbook / quickstart**（操作页） | **全部**七动作相关节 + 结构/参数/链接/Output Conventions |
+| **overview / concept** | 结构完整性（模式纯净）+ 链接 + 语言；**跳过**完整 Prepare/Execute/Verify/Recover/Rollback/Confirm 强制项，除非页内出现命令（则对**有命令的块**跑 P2 相关项） |
+| **reference** | 参数/字段说明 + 链接 + Output Conventions；**禁止**为过门禁而伪造触发/收尾确认 |
+| **troubleshooting** | 故障恢复相关检查 + 链接；不要求创建闭环的 Rollback/Confirm |
+| **production** | 按页内是否含写操作：有则对操作节跑 runbook 项，无则按认知页 |
+
+门禁章节与 SKILL.md 七动作一一对应（**仅操作页强制**）：触发条件=Trigger /
+准备工作=Prepare / 操作步骤=Execute（含 ### 决策依据 = Decide 子动作）/
+验证=Verify / 故障恢复=Recover / 清理=Rollback / 收尾确认=Confirm。
+逐节勾选即逐动作收口。Diátaxis 地图与「非每篇都是 runbook」见
+[`diataxis-runbook.md`](diataxis-runbook.md)。
 
 逐节勾选。括号内标注该项强制执行的原则与对应 SKILL.md 章节。
+**不适用当前类型的项记 N/A，不算 ❌。**
 
 ## 结构完整性
 
-- [ ] 页面标题是动名词（"创建 X"、"配置 Y"），与该文档承载的读者任务一致（P4）
+- [ ] 页面标题与该文档承载的读者任务一致：操作页用动名词（"创建 X"、"配置 Y"）；
+      概念/参考页用名词性标题亦可（P4 / 模式纯净）
 - [ ] 段头顺序、命名、语言均与所选模板**逐段一致**——直接对照 `templates/` 下
-      对应模板的段头（模板段头为中文权威）。how-to/quickstart 的动作段头按七动作
-      顺序：`## 触发条件`(Trigger) `## 概述` `## 准备工作`(Prepare) `## 操作步骤`
-      (Execute，内含 `### 决策依据`=Decide 子动作) `## 验证`(Verify) `## 清理`
-      (Rollback) `## 故障恢复`(Recover) `## 收尾确认`(Confirm) `## 下一步`
-      `## 控制台替代方案`。
-      不得自创英文段头（`## Overview` `## Procedure` 等均为违规）；段头顺序照搬模板（P1, P6）
-- [ ] 操作类文档（how-to/quickstart/overview）有 `## 触发条件` 段，给**可判定**
-      的"何时用本文"条件——非"适用场景"营销话术（Trigger, P1, P3）
+      对应模板的段头（模板段头为中文权威）。**仅** how-to/quickstart/fused 的动作
+      段头按七动作顺序：`## 触发条件`(Trigger) `## 概述` `## 准备工作`(Prepare)
+      `## 操作步骤`(Execute，内含 `### 决策依据`=Decide 子动作) `## 验证`(Verify)
+      `## 清理`(Rollback) `## 故障恢复`(Recover) `## 收尾确认`(Confirm) `## 下一步`
+      `## 控制台替代方案`（具体以 how-to 模板为准）。
+      概念/参考**不得**为过门禁自创完整七动作段头。
+      不得自创英文段头（`## Overview` `## Procedure` 等均为违规）（P1, P6）
+- [ ] 操作类文档（how-to/quickstart）有 `## 触发条件` 段（quickstart 可按模板将
+      Trigger 隐含为首次上手），给**可判定**的"何时用本文"条件——非"适用场景"
+      营销话术（Trigger, P1, P3）
+- [ ] （地图）文档主类型与 Diátaxis 模式一致，无模式混写（教程叙事+API 总表+原理
+      糊成一页且未声明 Fused）——见 `diataxis-runbook.md`
 
 ## 前置条件 / 准备工作（Prepare）
 

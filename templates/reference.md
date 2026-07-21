@@ -2,6 +2,10 @@
 
 结构化、详尽的信息。读者的目标：查找特定字段、状态、错误或限制，并获得可操作的答案，无需阅读大段文字。
 
+**Diátaxis**：Reference（Work + Cognition）。**禁止**为「规范」伪造 runbook 七动作。
+Agent 用途：查表。若参数与单操作强绑定，优先熔进 fused how-to，而非单独拆页。
+见 [`diataxis-runbook.md`](diataxis-runbook.md)。
+
 五个子模板——根据内容选择对应的一个。
 
 ## 8A：配置 / API Schema

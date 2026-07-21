@@ -1,6 +1,11 @@
 # 快速入门模板
 
 从零到首次成功的最短路径。读者的目标是"让它跑起来，证明它成功了，清理干净。"
+
+**Diátaxis**：Tutorial *精神*（Study + Action 的最短成功路径），**不是**多课长教程。
+对 Agent 而言，Quickstart 是冷启动主入口；长 Tutorial 价值有限。见
+[`diataxis-runbook.md`](diataxis-runbook.md)。
+
 快速入门是七动作 runbook 的最短组合：Prepare（准备）→ Execute（步骤）→ Verify（验证）
 → Rollback（清理）→ Confirm（收尾），Trigger 隐含为"首次上手"。各步骤是 SKILL.md
 Recipe index 中 **minimal create recipe** 的最短组合——recipe 定义见 SKILL.md 顶部。

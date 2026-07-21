@@ -20,6 +20,10 @@ Conventions 不变——模式只是在特定接缝处让 runbook 不散架的�
 **When**: 每个产品操作有丰富的 CLI/API 细节（参数、输出、错误码、副作用）。把操作
 指南、参考、故障排查拆成三页会散开读者在一次会话里需要的信息。
 
+**Diátaxis 注记**: 融合是**页级共址**，不是第五种 Diátaxis 模式，也不取消**目录级**
+分模式（概念/参考总表/教程仍独立）。地图与执行层关系见
+[`diataxis-runbook.md`](diataxis-runbook.md)。Agent 的主执行面优先 fused ops 页。
+
 **What**: 把 how-to + reference + troubleshooting 合并到每操作一页。文档成为自包含的
 **runbook**：触发 → 准备 → 执行（含决策）→ 验证 → 故障恢复 → 回滚 → 收尾确认，全部
 内联。**作为配方**：任何"每操作一页"的 CLI/API 工具都可套这个骨架，把七动作灌进去

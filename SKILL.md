@@ -3,15 +3,49 @@ name: agent-doc-architect
 description: >
   Design and write agent-friendly documentation for an API or CLI surface —
   directory architecture AND per-document content. Any CLI/API input → Chinese
-  doc output. Use when the user wants to design docs for an API/CLI (organize
-  directory layout, write a runbook / operations guide / how-to, audit a doc
-  for agent-friendliness), or mentions "命令行文档", "CLI 文档", "API 文档",
-  "操作手册", "runbook", "tccli 操作", "aws-cli", "kubectl", "helm", "文档标准",
-  "操作指南". Output target defaults to plain Markdown; GitBook is an optional
-  adapter — mention "GitBook 文档" or "gitbook-compat" only when that target is wanted.
+  doc output. Dual framework: Diátaxis (what types of docs, where they live) ×
+  Runbook (how an operations page executes end-to-end). Use when the user wants
+  to design docs for an API/CLI (organize directory layout, write a runbook /
+  operations guide / how-to, audit a doc for agent-friendliness), or mentions
+  "命令行文档", "CLI 文档", "API 文档", "操作手册", "runbook", "Diátaxis",
+  "diataxis", "文档分类", "文档架构", "对 Agent 友好", "tccli 操作", "aws-cli",
+  "kubectl", "helm", "文档标准", "操作指南". Output target defaults to plain
+  Markdown; GitBook is an optional adapter — mention "GitBook 文档" or
+  "gitbook-compat" only when that target is wanted.
 ---
 
-Design every document as a **runbook** — a self-contained
+## Dual framework (load first)
+
+Agent-friendly docs rest on **two orthogonal layers**. Full definitions, the
+2×2 map, agent routing, fused-vs-split, and common misconceptions live in
+[`templates/diataxis-runbook.md`](templates/diataxis-runbook.md) — load it
+before Pass 1, on type-boundary disputes, or when the user asks about Diátaxis
+/ runbook / agent-friendly docs. Do not redefine those concepts elsewhere.
+
+| Layer | Framework | Answers | Unit |
+|-------|-----------|---------|------|
+| **Map** (Pass 1) | **Diátaxis** | Which doc types exist, which user need each serves, do not mix modes | Tutorial / How-to / Reference / Explanation on Action↔Cognition × Study↔Work |
+| **Execution shape** (Pass 2 ops pages) | **Runbook** (+ **Recipe**) | How one task page is driven cold-start to done | Seven actions + reusable step units |
+
+**One-line test**: Diátaxis routes the reader (or agent) to the right page;
+Runbook makes an operations page runnable without human rescue; Recipe keeps
+shared steps composable (P9).
+
+### Scope rule — not every document is a runbook
+
+| Document class | Shape | Templates |
+|----------------|-------|-----------|
+| **Operations** (how-to, fused-runbook, quickstart) | **Runbook-shaped** — full or shortest seven-action loop | `how-to.md`, `quickstart.md` |
+| **Cognition / entry** (overview, concept, reference, production) | **Mode-native** — follow that template; do **not** force Trigger→…→Confirm | `overview.md`, `concept.md`, `reference.md`, `production.md`, `troubleshooting.md` |
+
+`runbook` is the leading word for **operations** work in this skill — when you
+see an ops task, reach for the closed-loop behaviour. When a step can be
+factored as a reusable unit, reach for `recipe`. When choosing directory
+layout or primary type, reach for **Diátaxis** via the decision tree.
+
+### Runbook shape (operations pages only)
+
+Design every **operations** document as a **runbook** — a self-contained
 trigger→prepare→execute→verify→recover→rollback→confirm loop that a
 **cold-start** reader (human or agent, arriving with zero product knowledge,
 only a CLI/API in hand, no console, no product context) can follow from first
@@ -26,12 +60,10 @@ own适用边界 — the placeholders another task must swap to reuse it — so a
 reader encountering a familiar stress point can 照方抓药 (reach for the recipe
 by scenario) instead of rewriting. `runbook` anchors the closed executable
 loop; `recipe` anchors that the steps inside it are reusable and composable.
-The two lead orthogonal axes — a doc is agent-friendly when it is both a
-runbook an agent can drive end-to-end _and_ a cookbook composed of recipes
-another task can reuse.
 
-A reader opening the doc moves through seven actions, each mapping to one
-template section header (动作 = 段头, one-to-one, no phantom actions):
+A reader opening an **operations** doc moves through seven actions, each
+mapping to one template section header (动作 = 段头, one-to-one, no phantom
+actions):
 
 1. **Trigger** — 触发条件：whether to start this runbook at all (a judgeable
    condition, not a marketing "applicable scene")
@@ -53,49 +85,62 @@ template section header (动作 = 段头, one-to-one, no phantom actions):
 7. **Confirm** — 收尾确认：the whole task is done (a closing check, not just
    per-step verify; must not be a subset of Verify)
 
-Every paragraph asks: _can the reader tell whether to start? whether ready to
-execute? run the command? verify success? recover when it breaks? roll back to
-clean state? confirm the task complete?_ A doc that closes this loop is
-**runbook-shaped**; `runbook` is the leading word for the whole skill — when
-you see it, reach for the same closed-loop behaviour every time. When a step
-can be factored as a reusable unit, reach for `recipe`.
+Every paragraph of an ops page asks: _can the reader tell whether to start?
+whether ready to execute? run the command? verify success? recover when it
+breaks? roll back to clean state? confirm the task complete?_ A doc that closes
+this loop is **runbook-shaped**.
+
+**Relationship to Diátaxis How-to**: a runbook usually lands in the How-to
+quadrant, but it is a **strengthened execution contract** (mandatory trigger,
+verify, recover, rollback, confirm) — not a fifth Diátaxis mode and not a
+rename of a casual how-to. **Fused Runbook** (how-to + reference +
+troubleshooting co-located on one ops page) does **not** cancel Diátaxis:
+directory-level mode separation still holds; page-level co-location is a P4
+trade-off. See `templates/diataxis-runbook.md` and Patterns.
 
 Every design decision traces to one of nine **first principles**, each grounded
-in a user-observable behavior and each serving a runbook action. The work is
-**evidence-driven** (P7) and every document achieves **task-closure** (P4) —
-both defined as principles below, not restated here.
+in a user-observable behavior and each serving a runbook action (ops pages) or
+an enabler for all types. The work is **evidence-driven** (P7). Operations
+documents achieve **task-closure** (P4); cognition pages achieve their mode
+goal (mental model / lookup / entry) and still end with a concrete next link.
 
 Work in two sequential passes. Complete Pass 1 before starting Pass 2 — the
-per-document design depends on the architecture being settled. Pass 2 covers
-both **designing** each document (type, template) and **writing** it to the
-Output Conventions — this skill is the single entry point for any
-agent-friendly documentation work, from whole-repo scaffolding down to a single
-operations page.
+per-document design depends on the architecture being settled. Pass 1 is the
+**Diátaxis map**; Pass 2 is **type-native fill** (runbook shape only where the
+type demands it). Pass 2 covers both **designing** each document (type,
+template) and **writing** it to the Output Conventions — this skill is the
+single entry point for any agent-friendly documentation work, from whole-repo
+scaffolding down to a single operations page.
 
 Templates and the decision tree live in [`templates/`](templates/); load them
-when the pointer fires.
+when the pointer fires. Concept map: [`templates/diataxis-runbook.md`](templates/diataxis-runbook.md).
 
 ## First Principles
 
-These nine principles are the root of every design decision. Each serves a
-runbook action — when in doubt about a structure choice, trace it back to the
-principle and the action it serves.
+These nine principles are the root of every design decision. On **operations**
+pages each principle primarily serves a runbook action; on cognition pages they
+still apply as enablers (P1, P7) or as partial checks (P2 when commands appear).
+When in doubt about a structure choice, trace it back to the principle and —
+for ops pages — the action it serves.
 
 | # | Principle | Runbook action | Test |
 |:--:|-----------|----------------|------|
 | P1 | **Zero-Context** | All (enabler) | Can a reader with zero product knowledge understand every term without leaving the page? |
 | P2 | **Executable Truth** | Execute + Verify | Has every command/code example been executed against the target system? Are outputs verified, not fabricated? |
 | P3 | **Decision-Before-Action** | Execute (Decide sub-action) | Before any write command, does the document explain _why_ this choice over alternatives? Can the reader decide without guessing? |
-| P4 | **Task-Closure** | Rollback + Confirm + Loop closure | Does every create/update document form a closed loop: trigger → prepare → execute → verify → recover → rollback → confirm? No dead ends. |
+| P4 | **Task-Closure** | Rollback + Confirm + Loop closure | Does every create/update **operations** document form a closed loop: trigger → prepare → execute → verify → recover → rollback → confirm? No dead ends. Cognition pages: concrete next link, not a fake seven-action loop. |
 | P5 | **Failure-Path** | Recover | Does every operation document what failure looks like AND how to recover? Is recovery inline — scroll down, not to another page? |
 | P6 | **Progressive Capability** | Execute | Are documents ordered simplest→most complex? Can the reader stop at any level and have accomplished something useful? |
 | P7 | **Spec-as-Source** | All (enabler) | Do parameter names, enum values, and data shapes come from the API spec/CLI skeleton? Never from prose or memory? |
 | P8 | **Contract-Transparency** | Execute (Decide) + Recover + Rollback | Does every operation disclose: cost, side effects, irreversibility, and required permissions? Is the document the contract? |
 | P9 | **Composability** | Execute (cookbook) | Is each step a reusable recipe (as defined above) another document could lift and recompose? Are shared steps factored out, not copy-pasted? |
 
-A document that satisfies all nine is **agent-friendly**: an agent with only
-Fetch→Execute capabilities can complete the task without human intervention — a
-runbook an agent can drive end-to-end, composed of recipes another task can reuse.
+An **operations** document that satisfies all nine is **agent-friendly**: an
+agent with only Fetch→Execute capabilities can complete the task without human
+intervention — a runbook an agent can drive end-to-end, composed of recipes
+another task can reuse. A **cognition** document is agent-friendly when it is
+mode-pure (Diátaxis), zero-context (P1), and ends with a concrete next action
+into the learning or ops path — not when it fakes a seven-action loop.
 
 ## Output Language
 
@@ -109,9 +154,17 @@ the judgement law, the boundary table, and the one-veto failure signal — lives
 in [Output Conventions → Language Rule](#language-rule-p1-p7) below. This
 section is the policy; that Convention is not redefined here.
 
-## Pass 1 — Directory Architecture
+## Pass 1 — Directory Architecture (Diátaxis map)
 
-Answer: what documents should exist, in what order?
+Answer: what documents should exist, in what order, and **which user need**
+each serves?
+
+Pass 1 is the **Diátaxis map layer**. Before inventing section names, load
+[`templates/diataxis-runbook.md`](templates/diataxis-runbook.md) if the dual
+framework is not already in context. Assign every planned page a primary
+Diátaxis mode (or skill type mapped to a mode) so agents and humans can route:
+planning → overview/concept; shortest success → quickstart; execute → how-to /
+fused runbook; lookup → reference; fail → troubleshooting / inline Recover.
 
 ### Step 1: Surface inventory
 
@@ -145,34 +198,46 @@ documented: core objects, their relationships, and lifecycles.
 
 ### Step 3: Section ordering
 
-Order sections to match the reader's **progressive capability** (P6):
+Order sections to match the reader's **progressive capability** (P6) and the
+Diátaxis journey (study → work, entry → execute → recover):
 
 1. **Overview** — what this thing is, who it's for, when not to use it (1–3 docs)
-2. **Quickstart** — shortest path from zero to first success (1–2 docs)
-3. **Core operations** — the nouns users touch most, one section per noun
-4. **Integration surfaces** — SDK, API reference, CLI reference
-5. **Cross-cutting concerns** — auth, networking, observability, quotas, cost
-6. **Troubleshooting** — error codes, common failures, diagnostic commands
+   — Explanation-edge / product entry; **not** a full runbook
+2. **Quickstart** — shortest path from zero to first success (1–2 docs) —
+   Tutorial *spirit* as a **shortest runbook** (not a long multi-lesson tutorial)
+3. **Core operations** — the nouns users touch most, one section per noun —
+   How-to / **fused runbook** (primary agent execution surface)
+4. **Integration surfaces** — SDK, API reference, CLI reference — Reference mode
+5. **Cross-cutting concerns** — auth, networking, observability, quotas, cost —
+   Production / mixed; runbook-shape only where the page is operational
+6. **Troubleshooting** — error codes, common failures, diagnostic commands —
+   How-to failure side (or leave recovery inline on fused ops pages)
 
 Within each section, order pages from simplest to most complex. The path from
-Quickstart to Troubleshooting must form a complete **task-closure** loop (P4).
+Quickstart to Troubleshooting must form a complete **task-closure** journey
+(P4) for the product: start → succeed → deepen → operate → recover. That is a
+**journey** requirement, not a demand that every page on the path is itself a
+seven-action runbook.
 
 **Completion criterion**: Section order documented with a one-line rationale per
-section. Every section has at least one planned document. The path from
-Quickstart to Troubleshooting covers the full user journey: start → succeed →
-deepen → operate → recover.
+section (include Diátaxis mode or skill type). Every section has at least one
+planned document. The path from Quickstart to Troubleshooting covers the full
+user journey: start → succeed → deepen → operate → recover.
 
 ### Step 4: Content map
 
 For each section, list the documents it will contain and assign each a
 **document type** (see [`templates/decision-tree.md`](templates/decision-tree.md)).
 Every document gets exactly one primary type — no orphan operations, no document
-assigned more than one type.
+assigned more than one type. Record the **Diátaxis mode** (or skill-type → mode
+mapping from `templates/diataxis-runbook.md`) next to each entry so the map is
+routable for agents.
 
 For CLI/API tools with rich per-operation documentation, consider the
 **fused-runbook** pattern (see Patterns below): merge how-to + reference +
 troubleshooting into a single document per operation, rather than splitting
-across three type-specific pages.
+across three type-specific pages. Directory-level Diátaxis separation still
+holds; fusion is page-level co-location for ops sessions (P4).
 
 As the map takes shape, mark **shared recipes** — minimal command blocks,
 verification patterns, prerequisite checks, failure-recovery rows that recur
@@ -180,10 +245,14 @@ across documents (P9). A recipe that appears in two places is factored once and
 referenced, not copy-pasted. Record the reuse link in the content map so Pass 2
 writes it once and points to it, rather than reinventing it per document.
 
+Optionally add a machine-readable index plan (`llms.txt` or `agent-index.json`)
+listing path, type, mode, goal, and trigger hints so agents can discover pages
+without full-text scan.
+
 **Completion criterion**: A written content map: section → document list → type
-assignment. Every operation from Step 1 traces to at least one document. Fused
-vs. split decision explicitly recorded with rationale. Shared recipes across
-documents identified, each with a single home and reuse links.
+assignment → Diátaxis mode. Every operation from Step 1 traces to at least one
+document. Fused vs. split decision explicitly recorded with rationale. Shared
+recipes across documents identified, each with a single home and reuse links.
 
 ### Step 5: Output target selection
 
@@ -392,14 +461,18 @@ gate 指向此处，不重述。
 
 Load [`templates/decision-tree.md`](templates/decision-tree.md). Route the
 document through the reader's question: "What is this?" → Overview, "How do I
-do X?" → How-to, "What went wrong?" → Troubleshooting, etc.
+do X?" → How-to, "What went wrong?" → Troubleshooting, etc. The tree maps each
+answer to a Diátaxis mode and an agent when-to-read hint — use both when
+recording the type choice.
 
 If the document falls between two types, pick the one closer to the reader's
 task — err toward the operational. If the fused-runbook pattern applies, note
-which types are being merged and why.
+which types are being merged and why (page-level co-location; directory still
+mode-separated).
 
-**Completion criterion**: Template selected with a one-line justification. If
-fused, the rationale for merging types is recorded.
+**Completion criterion**: Template selected with a one-line justification that
+names the Diátaxis mode (or fused modes). If fused, the rationale for merging
+types is recorded.
 
 ### Step 7: Template population
 
@@ -437,21 +510,26 @@ re-checked here — they are tested once, by section, at the
 
 ### Step 8: Task-closure check
 
-Verify the document forms a complete **task-closure** (P4) — the runbook closes
-its loop. For each document:
+Verify the document meets **its type's** closure bar — not a one-size-fits-all
+seven-action loop. For **operations** documents (how-to, fused-runbook,
+quickstart), the runbook must close its loop (P4). For **cognition** documents
+(overview, concept, reference, production, standalone troubleshooting), apply
+only the rows that match the type; do **not** invent fake Confirm/Rollback
+sections to "pass" a runbook checklist.
 
 | If the document... | Check |
 |---|---|
-| Is an operations or how-to page | Does it open with a judgeable **trigger condition** — when to start this runbook — not a marketing "applicable scene"? (Trigger) |
+| Is an operations or how-to page (incl. quickstart) | Does it open with a judgeable **trigger condition** — when to start this runbook — not a marketing "applicable scene"? (Trigger). Quickstart may treat trigger as implicit "first success path" per template. |
 | Has commands or touches resources | Does the **准备** section give executable readiness checks (permissions, env, quota, dependencies), each a command + `# expected:`, not trust statements? (Prepare) |
 | Creates or modifies resources | Does the **清理/回滚** section follow the **D67 fork**? With an independent delete doc: pointer recipe only (link + Delete + verify-gone), **no** side-effect inventory restated. Without: side-effect warning (named resources) → pre-check → delete → verify-deleted. End-state must be orthogonal to Confirm (gone vs kept). (Rollback) |
 | Queries or reads | Does it state explicitly that the operation is read-only? |
-| Explains a concept | Does it end with a concrete next action, not a summary paragraph? |
+| Explains a concept (concept / overview) | Does it end with a concrete next action into how-to or quickstart, not a summary paragraph? (mode-native closure, not runbook Confirm) |
+| Is pure reference | Can the reader look up a field/error and act without narrative digression? Does it link to the ops page that uses those fields? |
 | Contains commands | Does every command have an expected output block? Is the output verified (P2)? |
 | Has destructive operations | Are cascading side effects warned about BEFORE the command? |
 | Repeats a step found in another document | Is the shared step factored as a recipe and referenced, not copy-pasted? (P9) |
-| Any type | Does it end with a **closing confirm** — one line + one command proving the whole task done — before "Next Steps"? (Confirm) |
-| Any type | Does it link to the _next_ logical document in the learning path? |
+| Is operations (how-to / quickstart / fused) | Does it end with a **closing confirm** — one line + one command proving the whole task done — before "Next Steps"? (Confirm). **Not** required for concept/reference/overview. |
+| Any type | Does it link to the _next_ logical document in the learning or ops path? |
 
 Then run these Markdown-level cross-reference checks (output-target-agnostic;
 GitBook adds its own in [`templates/output-gitbook.md`](templates/output-gitbook.md)
@@ -459,13 +537,14 @@ when that target is chosen):
 
 - **Cross-reference resolve**: does every `[text](relative/path.md)` link in the
   document point to a file that exists under the doc root? A broken link is a
-  dead end in the runbook.
+  dead end in the journey (ops: dead end in the runbook).
 - **README.md is repo-created**: if a homepage file is needed, create it
   directly in the git repository, not through a hosted-doc editor UI — that
   causes duplicate homepage files and rendering conflicts.
 
-**Completion criterion**: Every document passes all applicable checks. Failures
-recorded with the specific missing element and which principle it violates.
+**Completion criterion**: Every document passes all **applicable** checks for
+its type. Failures recorded with the specific missing element, which principle
+it violates, and whether the page is ops vs cognition.
 
 ### Step 9: Cold-start audit
 
@@ -496,29 +575,34 @@ prerequisites whose document _does_ provide the missing context.
 Step 9 flags **violation types**; this step closes the loop with a
 **section-by-section pass/fail gate**. Load
 [`templates/gate.md`](templates/gate.md) and run every check listed there
-against the document. The gate is organized by document section (structure,
-prerequisites, parameters, procedure, verification, cleanup, failure recovery,
-links, Output Conventions) so nothing falls through the cracks — a document can
-pass Step 9's flag list yet still fail a section the flags didn't enumerate.
+that applies to the document **type**. The gate is organized by document
+section (structure, prerequisites, parameters, procedure, verification,
+cleanup, failure recovery, links, Output Conventions). Full seven-action
+sections are mandatory for **operations** pages; cognition pages skip
+ops-only sections (see gate scope banner) so nothing is falsely failed for
+lacking a runbook Confirm on a reference page.
 
 The gate operationalizes the Output Conventions and Patterns above: each
 check cites the principle it enforces and the SKILL.md section that defines the
 rule. Nothing in the gate redefines a convention — it only tests against the
 conventions already in this file.
 
-**Completion criterion**: Every gate check is ✅. Any ❌ sends the document
-back to the Pass 2 step that owns the failing section (Step 7 population, Step 8
-task-closure, or the relevant Output Convention / Pattern), not around it. The
-document is publishable only when the gate is clean.
+**Completion criterion**: Every **applicable** gate check is ✅. Any ❌ sends
+the document back to the Pass 2 step that owns the failing section (Step 7
+population, Step 8 task-closure, or the relevant Output Convention / Pattern),
+not around it. The document is publishable only when the applicable gate is
+clean.
 
 ## Patterns
 
 These are composable design patterns — _options_, not requirements — each a way
-to make the runbook hold together at a specific stress point. Load
+to make an **operations** runbook hold together at a specific stress point (or,
+for Fused Runbook, to co-locate modes on one ops page without abandoning
+directory-level Diátaxis). Load
 [`templates/patterns.md`](templates/patterns.md) when a stress point matches; the
 full When/What/Structure/Trade-off for each lives there. Quick index:
 
-- **Fused Runbook** — merge how-to + reference + troubleshooting into one page per operation, so a single-session reader never switches pages. (Origin: co-location + P4.)
+- **Fused Runbook** — merge how-to + reference + troubleshooting into one page per operation, so a single-session reader never switches pages. Directory stays mode-separated; the page is co-located. (Origin: co-location + P4; see `diataxis-runbook.md`.)
 - **Decision-Before-Action** — a why-this-value block before every write command with ≥2 valid choices. (Origin: P3 + P8.)
 - **Minimal-Then-Enhanced** — minimal working command first, enhanced variants as labelled, distinguishable blocks. (Origin: P6.)
 - **Multi-Dimension Verification** — verify N ≥ 4 dimensions, not just the status field. (Origin: P2.)
@@ -553,11 +637,14 @@ recipe's home and reuse links.
 
 ## Failure Modes
 
-These are signs the runbook has drifted from the principles — diagnosed by
-which runbook action broke.
+Diagnose by **layer** first: map (Diátaxis) vs execution (runbook action).
+Ops-page rows below assume a how-to / quickstart / fused runbook.
 
-| Broken action | Symptom | Likely cause | Fix |
-|---------------|---------|--------------|-----|
+| Broken layer / action | Symptom | Likely cause | Fix |
+|-----------------------|---------|--------------|-----|
+| **Map (mode mix)** | Reader/agent cannot tell if page teaches, directs work, or looks up facts | Tutorial prose + API tables + theory in one undifferentiated dump | Split by Diátaxis mode; or fuse **only** as labelled Fused Runbook on an ops page (`diataxis-runbook.md`) |
+| **Map (wrong type)** | Agent reads explanation when user asked to create a resource | Content map missing mode / agent-routing hints | Re-run decision tree; record mode + when-to-read on content map |
+| **Map (fake runbook)** | Concept/reference page stuffed with empty Trigger/Confirm sections | Applied seven actions to cognition docs | Use mode-native template; seven actions only for ops types |
 | **Trigger** | Reader unsure whether to start this runbook | Marketing "applicable scene" not a judgeable condition | Replace with a boolean-triggerable condition (P1, P3) |
 | **Prepare** | Reader runs command, fails on missing prereq | 准备工作 is a trust statement, not an executable check | Replace each prereq with a command + `# expected:` (P1, P2) |
 | **Execute (Decide)** | Reader asks "which parameter should I use?" | Missing decision-before-action (P3) | Add decision rationale before the write command |
@@ -567,9 +654,9 @@ which runbook action broke.
 | **Verify** | Reader's resource shows "Running" but is misconfigured | Single-dimension verification | Add multi-dimension verification table (≥4 dimensions) |
 | **Recover** | Reader's command fails, they open a support ticket | Missing failure-path (P5) | Add inline diagnose→fix for that error |
 | **Rollback** | Reader creates resource, can't clean it up; **or** create cleanup restates the delete doc's side-effect table after saying "see delete.md" | Missing cleanup, **or** contradictory rules (thin pointer + mandatory side-effect list) | Apply D67 fork: independent delete doc → pointer recipe only; else full side-effect → delete → verify-gone. Never both "don't copy delete.md" and a full CVM/CBS/EIP inventory in create cleanup (P4, P8) |
-| **Confirm** | Document ends, reader doesn't know if task is done; **or** Confirm looks like cleanup | Missing closing confirm; **or** Confirm confused with Rollback | Confirm = resource **kept** and task closed (≥1 dimension beyond Verify). Cleanup = resource **gone**. Never merge the two (P4) |
+| **Confirm** | Document ends, reader doesn't know if task is done; **or** Confirm looks like cleanup | Missing closing confirm; **or** Confirm confused with Rollback | Confirm = resource **kept** and task closed (≥1 dimension beyond Verify). Cleanup = resource **gone**. Never merge the two (P4). Ops pages only. |
 | **All (enabler)** | Document references a concept never defined | Zero-context violation (P1) | Define or link the concept at first use |
-| **All (enabler)** | Agent can't discover the docs | Missing machine-readable index | Add `agent-index.json` or `llms.txt` |
+| **All (enabler)** | Agent can't discover the docs | Missing machine-readable index | Add `agent-index.json` or `llms.txt` (path, type, mode, goal, triggers) |
 
 Output-target-specific failures (GitBook sidebar missing, `.gitbook.yaml`
 invalid, duplicate README after editor edits) live in

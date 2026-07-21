@@ -2,6 +2,10 @@
 
 解释某物如何运作。读者的目标：建立心智模型，理解对象之间的关系，并知道如何运用这些理解。
 
+**Diátaxis**：Explanation（Study + Cognition）。**不要**套用七动作 runbook
+（无强制 Trigger/Prepare/Confirm 闭环）。以心智模型 + 下一步操作为闭环。
+地图见 [`diataxis-runbook.md`](diataxis-runbook.md)。
+
 ```markdown
 # {概念} 是如何工作的
 

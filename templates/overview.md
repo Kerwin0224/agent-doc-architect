@@ -2,6 +2,10 @@
 
 产品或主要功能的入口页面。读者的目标：在 2 分钟内判断"这适合我吗？"并知道下一步去哪。
 
+**Diátaxis**：Explanation 边缘 / 产品入口。可有轻量 `## 触发条件` 与「不适用场景」，
+**不是**完整七动作 runbook。Agent：选型与路由入口。见
+[`diataxis-runbook.md`](diataxis-runbook.md)。
+
 ```markdown
 # {产品/功能名称}
 

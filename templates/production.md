@@ -3,6 +3,10 @@
 安全、可观测性、可靠性和合规文档。读者的目标：评估系统是否适合在生产环境运行，
 并了解自己需要承担哪些运维责任。
 
+**Diátaxis**：How-to / Explanation 交叉（运维责任）。页内若含可执行写操作，
+对该节局部 runbook 化；纯责任说明勿套完整七动作。见
+[`diataxis-runbook.md`](diataxis-runbook.md)。
+
 ## 7A：安全与权限
 
 ```markdown
